@@ -6,9 +6,13 @@ import { TextReveal, Reveal } from "@/components/ui/Reveal";
 export function FinalCta({
   title = "Your Next Big Idea\nStarts Here.",
   text = "Let's create something extraordinary together.",
+  ctaLabel = "Start Creating",
+  ctaHref = "/signup",
 }: {
   title?: string;
   text?: string;
+  ctaLabel?: string;
+  ctaHref?: string;
 }) {
   return (
     <section aria-labelledby="cta-title" className="relative flex min-h-[90svh] items-center overflow-hidden">
@@ -28,8 +32,8 @@ export function FinalCta({
         <Reveal delay={0.3}>
           <p className="editorial-italic mx-auto mt-8 max-w-xl text-xl text-ivory/75">{text}</p>
           <div className="mt-12 flex justify-center">
-            <ButtonLink href="/contact" size="lg" icon>
-              Start Your Project
+            <ButtonLink href={ctaHref} size="lg" icon>
+              {ctaLabel}
             </ButtonLink>
           </div>
         </Reveal>

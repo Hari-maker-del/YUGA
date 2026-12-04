@@ -9,11 +9,21 @@ import { SectionLabel } from "@/components/ui/SectionLabel";
 import { TextReveal } from "@/components/ui/Reveal";
 
 /**
- * F. From Vision to Reality — a vertical orbit-line timeline. A gold
- * thread draws itself as the visitor scrolls; each step's node ignites
- * as the thread reaches it.
+ * How YUGA works — a vertical orbit-line timeline. A gold thread draws
+ * itself as the visitor scrolls; each step's node ignites as the thread
+ * reaches it.
  */
-export function Process() {
+export function Process({
+  index = "04",
+  label = "How It Works",
+  title = "How YUGA\nworks.",
+  lede = "One creative loop, shared by every universe. Each step stays in your hands — and YUGA only charges for results it delivers.",
+}: {
+  index?: string;
+  label?: string;
+  title?: string;
+  lede?: string;
+} = {}) {
   const root = useRef<HTMLElement>(null);
   const thread = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
@@ -67,17 +77,14 @@ export function Process() {
       <div className="container-yuga grid gap-16 lg:grid-cols-12">
         <div className="lg:col-span-5">
           <div className="lg:sticky lg:top-[calc(var(--nav-h)+4rem)]">
-            <SectionLabel index="04" label="Our Process" />
+            <SectionLabel index={index} label={label} />
             <TextReveal
               id="process-title"
               as="h2"
-              text={"From Vision\nto Reality."}
+              text={title}
               className="mt-8 font-display text-display-lg font-light text-ivory"
             />
-            <p className="mt-8 text-ivory/60 text-measure">
-              Five deliberate movements. Each one closes with a decision you can see, so nothing important is
-              ever left to assumption.
-            </p>
+            <p className="mt-8 text-ivory/60 text-measure">{lede}</p>
           </div>
         </div>
 

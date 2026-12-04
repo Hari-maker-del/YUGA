@@ -9,6 +9,7 @@ import { cn } from "@/lib/cn";
 import { ease } from "@/lib/motion";
 import { Emblem, Wordmark } from "@/components/ui/Emblem";
 import { ButtonLink } from "@/components/ui/Button";
+import { useSignedIn } from "@/hooks/useSignedIn";
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -20,6 +21,7 @@ export function Navbar() {
   const [open, setOpen] = useState(false);
   const [lastPath, setLastPath] = useState(pathname);
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const signedIn = useSignedIn();
 
   // Close the mobile menu on route change (render-time state adjustment).
   if (pathname !== lastPath) {
@@ -92,9 +94,23 @@ export function Navbar() {
 
         <div className="flex items-center gap-3">
           <div className="hidden sm:block">
-            <ButtonLink href="/contact" variant="outline" icon>
-              Let&apos;s Talk
-            </ButtonLink>
+            {signedIn ? (
+              <ButtonLink href="/dashboard" variant="outline" icon>
+                Dashboard
+              </ButtonLink>
+            ) : (
+              <div className="flex items-center gap-2">
+                <Link
+                  href="/login"
+                  className="px-3 py-2 font-sans text-[11px] uppercase tracking-[0.24em] text-ivory/70 transition-colors hover:text-ivory"
+                >
+                  Sign in
+                </Link>
+                <ButtonLink href="/signup" variant="outline" icon>
+                  Enter YUGA
+                </ButtonLink>
+              </div>
+            )}
           </div>
           <button
             ref={toggleRef}
@@ -156,9 +172,20 @@ export function Navbar() {
                 ))}
               </ul>
               <div className="mt-10 flex flex-col gap-6">
-                <ButtonLink href="/contact" size="lg" icon magnetic={false} onClick={() => setOpen(false)}>
-                  Let&apos;s Talk
-                </ButtonLink>
+                {signedIn ? (
+                  <ButtonLink href="/dashboard" size="lg" icon magnetic={false} onClick={() => setOpen(false)}>
+                    Dashboard
+                  </ButtonLink>
+                ) : (
+                  <>
+                    <ButtonLink href="/signup" size="lg" icon magnetic={false} onClick={() => setOpen(false)}>
+                      Enter YUGA
+                    </ButtonLink>
+                    <ButtonLink href="/login" size="lg" variant="outline" magnetic={false} onClick={() => setOpen(false)}>
+                      Sign in
+                    </ButtonLink>
+                  </>
+                )}
                 <p className="eyebrow text-center">The Universe of Design</p>
               </div>
             </div>

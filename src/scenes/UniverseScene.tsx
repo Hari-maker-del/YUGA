@@ -6,7 +6,7 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { PerformanceMonitor } from "@react-three/drei";
 import * as THREE from "three";
 import { heroCameraPath, palette3d, sceneQuality, type QualityTier } from "@/config/scene";
-import { services } from "@/config/services";
+import { universes } from "@/config/universes";
 import { CentralPlanet } from "./CentralPlanet";
 import { OrbitSystem, type OrbitBody } from "./OrbitSystem";
 import { ParticleField } from "./ParticleField";
@@ -26,9 +26,9 @@ type UniverseSceneProps = {
 };
 
 const beacons = [
-  { label: "Our Universe", href: "/#universe", position: [-4.6, 1.7, 1.2] as [number, number, number] },
-  { label: "Selected Creations", href: "/#work", position: [4.4, -1.3, 1.8] as [number, number, number] },
-  { label: "Start a Project", href: "/contact", position: [2.2, 2.6, -1.5] as [number, number, number] },
+  { label: "The Five Universes", href: "/#universes", position: [-4.6, 1.7, 1.2] as [number, number, number] },
+  { label: "Showcase", href: "/showcase", position: [4.4, -1.3, 1.8] as [number, number, number] },
+  { label: "Enter YUGA", href: "/signup", position: [2.2, 2.6, -1.5] as [number, number, number] },
 ];
 
 const beaconPoints = beacons.map((b) => new THREE.Vector3(...b.position));
@@ -97,7 +97,7 @@ export default function UniverseScene({
   const animate = !reducedMotion;
 
   const bodies: OrbitBody[] = useMemo(
-    () => services.map((s) => ({ id: s.slug, label: s.planetName, index: s.index, look: s.look })),
+    () => universes.map((u) => ({ id: u.slug, label: u.name, index: u.index, look: u.look })),
     [],
   );
 

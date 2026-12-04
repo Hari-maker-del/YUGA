@@ -2,12 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { Cinzel, Cormorant_Garamond, Inter, Playfair_Display } from "next/font/google";
 import "@/styles/globals.css";
 import { siteConfig } from "@/config/site";
-import { Navbar } from "@/components/navigation/Navbar";
-import { Footer } from "@/components/footer/Footer";
-import { SmoothScroll } from "@/components/layout/SmoothScroll";
-import { CustomCursor } from "@/components/layout/CustomCursor";
-import { BackToTop } from "@/components/layout/BackToTop";
-import { Loader } from "@/components/layout/Loader";
 import { JsonLd, organizationJsonLd } from "@/lib/seo";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -52,6 +46,7 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+/** Root shell shared by the public site and the platform app. */
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
@@ -69,15 +64,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <JsonLd data={organizationJsonLd()} />
-        <Loader />
-        <SmoothScroll />
-        <Navbar />
-        <main id="main" tabIndex={-1} className="outline-none">
-          {children}
-        </main>
-        <Footer />
-        <BackToTop />
-        <CustomCursor />
+        {children}
       </body>
     </html>
   );

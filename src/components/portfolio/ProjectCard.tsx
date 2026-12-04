@@ -23,7 +23,7 @@ export function ProjectCard({
   const Heading = headingLevel;
   return (
     <article className={cn("group relative", className)}>
-      <Link href={`/work/${project.slug}`} className="block" aria-label={`View project: ${project.name}`}>
+      <Link href={`/showcase/${project.slug}`} className="block" aria-label={`View project: ${project.name}`}>
         <div className="relative overflow-hidden rounded-[var(--radius-soft)] border border-line">
           <ProjectVisual project={project} className={aspect} />
           {project.isConcept && <ConceptBadge className="absolute left-4 top-4" />}
@@ -42,7 +42,7 @@ export function ProjectCard({
         <div className={index === undefined ? "col-span-2" : undefined}>
           <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
             <Heading className="font-display text-3xl font-light text-ivory transition-colors duration-500 group-hover:text-gold">
-              <Link href={`/work/${project.slug}`} tabIndex={-1}>
+              <Link href={`/showcase/${project.slug}`} tabIndex={-1}>
                 {project.name}
               </Link>
             </Heading>

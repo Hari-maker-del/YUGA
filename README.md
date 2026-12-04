@@ -1,134 +1,122 @@
 # YUGA — The Universe of Design
 
-An immersive, cinematic website for **YUGA**, a premium digital creative agency. Built with Next.js (App Router), React Three Fiber and a custom shader-driven 3D universe.
+**Imagine. Create. Explore.** YUGA is an AI-powered creative ecosystem: five specialised universes — **Fashion, Architecture, Accessories, Interior and Digital** — sharing one account, one credit wallet, one creative library and one AI layer.
+
+## Status — what works today
+
+| Area | Status |
+| --- | --- |
+| Public site (home, universes ×5, how it works, showcase, pricing, about, FAQ, contact, legal) | ✅ Live |
+| Accounts — sign up, sign in, email verification, password recovery, sign out | ✅ Implemented (Supabase Auth) |
+| Dashboard, Studio (5 domain-specific workspaces), Library, Projects, Account | ✅ Implemented |
+| Server-side credit wallet + ledger, idempotent reserve / automatic refund | ✅ Implemented and tested in the database |
+| Private storage for uploads and creations (signed URLs) | ✅ Implemented |
+| AI image generation (Fashion, Architecture, Accessories, Interior) | ⚙️ Ready — needs `OPENAI_API_KEY` + `SUPABASE_SERVICE_ROLE_KEY` |
+| Digital Universe product plans (requirements → features → screens → data model → stack → launch) | ⚙️ Ready — needs the same keys |
+| Contact form delivery | ⚙️ Ready — Resend and/or Supabase |
+| Paid plans, checkout, credit purchases | 🗺 Roadmap — shown as "coming soon", nothing can be bought |
+| Digital: UI generation, code generation, testing, deployment | 🗺 Roadmap — labelled as such in the product |
+| Community showcase of shared creations, teams | 🗺 Roadmap |
+
+Nothing is simulated: without provider keys, workspaces say generation isn't configured and **no credits are used**.
 
 ## Stack
 
-| Layer | Technology |
-| --- | --- |
-| Framework | Next.js 16 (App Router), React 19, TypeScript 5.9 |
-| Styling | Tailwind CSS 4 (CSS-first design tokens in `src/styles/globals.css`) |
-| 3D | Three.js r187, React Three Fiber 9, Drei 10, custom GLSL |
-| Motion | GSAP 3 + ScrollTrigger (scroll-driven camera, timelines), Framer Motion (UI reveals, transitions), Lenis (smooth scroll) |
-| Forms | React Hook Form + Zod 4 (one schema shared by client and server) |
-| Icons | Lucide React |
-| Tests | Vitest |
-| Deploy | Vercel |
+Next.js 16 (App Router, `src/proxy.ts`) · React 19 · TypeScript · Tailwind CSS 4 · Three.js / React Three Fiber / Drei · GSAP · Framer Motion · Supabase (Auth, Postgres + RLS, Storage) · Zod · Vitest · Vercel.
 
-## Getting started
-
-```bash
-npm install
-cp .env.example .env.local   # then fill in what you need
-npm run dev                  # http://localhost:3000
-```
-
-| Script | Purpose |
-| --- | --- |
-| `npm run dev` | Development server |
-| `npm run build` / `npm start` | Production build / serve |
-| `npm run typecheck` | `tsc --noEmit` |
-| `npm run lint` | ESLint (Next core-web-vitals + TypeScript rules) |
-| `npm test` | Unit tests (contact validation, spam guards, delivery, rate limiting) |
-| `npm run check` | All of the above, then a production build |
-
-## Environment variables
-
-All are optional for local development. See `.env.example`.
-
-| Variable | Purpose |
-| --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Canonical site URL (no trailing slash). Drives canonical URLs, sitemap, robots and Open Graph. On Vercel it falls back to the production domain automatically. |
-| `NEXT_PUBLIC_CONTACT_EMAIL` | Public email shown in the footer/contact page. Hidden when unset. |
-| `NEXT_PUBLIC_SOCIAL_INSTAGRAM` / `_LINKEDIN` / `_BEHANCE` / `_DRIBBBLE` | Social profile URLs. Only the ones you set are shown. |
-| `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL` | **Email delivery** of enquiries via [Resend](https://resend.com). `CONTACT_FROM_EMAIL` must use a domain verified in Resend. `CONTACT_TO_EMAIL` may be a comma-separated list. |
-| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | **Database storage** of enquiries in Supabase (server-side only — never exposed to the browser). |
-
-### Contact form delivery
-
-`POST /api/contact` validates with Zod, then delivers through **every configured channel** (email and/or database). It returns success only if at least one channel accepted the enquiry. With no channel configured it returns `503 not_configured` and the form tells the visitor the message was **not** sent — it never fakes success.
-
-Spam protection: a hidden honeypot field, a minimum fill-time check, and a per-IP rate limit (5 per 10 minutes, in-memory per instance — add a shared store such as Upstash/Vercel KV if you need a strict global limit).
-
-Supabase table (if you use Option B):
-
-```sql
-create table public.enquiries (
-  id uuid primary key default gen_random_uuid(),
-  created_at timestamptz not null default now(),
-  full_name text not null,
-  email text not null,
-  company text,
-  project_type text not null,
-  budget text not null,
-  description text not null,
-  contact_method text not null,
-  phone text
-);
-alter table public.enquiries enable row level security;
--- No public policies: only the service role (server) can insert/read.
-```
-
-Budget ranges and project types are defined in `src/lib/contact-schema.ts`; edit them there (currency included).
-
-## Project structure
+## Architecture
 
 ```
 src/
-  app/                 Routes: /, /services, /work, /work/[slug], /about, /contact,
-                       /privacy, /terms, /api/contact, sitemap, robots, OG image
-  components/
-    navigation/        Floating glass navbar + mobile menu
-    hero/              Pinned, scroll-driven home hero + brand introduction
-    universe/          SceneMount (lazy WebGL + fallback), CSS celestial fallback
-    services/          Interactive service universe, service sections, glyphs
-    portfolio/         Project cards, filterable grid, code-rendered previews
-    home/              Process, Why YUGA, Final CTA
-    contact/           Contact form
-    layout/            Smooth scroll, custom cursor, loader, back-to-top
-    footer/            Footer
-    ui/                Buttons (magnetic), reveals, labels, page hero, legal layout
-  scenes/              All 3D: UniverseScene, ServiceUniverseScene, CentralPlanet,
-                       OrbitSystem, ParticleField, CameraController, Lighting, shaders
-  config/              Site metadata, services, projects, process/pillars copy,
-                       team, 3D scene quality tiers + camera path
-  hooks/               Quality tier detection, reduced motion, scene activity
-  lib/                 SEO helpers, motion presets, contact schema/handler/delivery
-  styles/              Design tokens + base styles
-  types/               Shared types
-tests/                 Vitest unit tests
+  app/
+    (site)/       Public site — cinematic chrome (nav, footer, 3D)
+      universes/[slug]  One page per universe
+    (auth)/       login · signup · forgot-password · reset-password
+    (app)/        Signed-in platform: dashboard · studio/[universe] · library · account
+      actions.ts  Server actions (projects, creations, profile) — validated, RLS-scoped
+    api/generate  Generation endpoint (auth → validate → service)
+    api/uploads   Private reference-image uploads (content-sniffed)
+    api/contact   Contact form
+    auth/         callback (email links) · signout (POST)
+  config/
+    universes.ts  ★ Single source of truth for the five universes:
+                  categories, workspace fields, examples, cost, roadmap, 3D look
+    plans.ts      Plan catalogue (no invented prices)
+  lib/
+    ai/           Provider-agnostic AI layer
+      types.ts      ImageProvider / TextProvider interfaces
+      registry.ts   Picks providers from env (add providers without touching app code)
+      providers/    openai.ts (fetch-based, retries, safe errors)
+      prompts.ts    Per-universe prompt engineering (pure, unit-tested)
+    generation/service.ts  Jobs → credit reserve → provider → private storage → creation; refund on failure
+    supabase/     server.ts (session + service-role clients) · browser.ts · config.ts
+    data.ts       RLS-scoped read helpers + batched signed URLs
+  components/     app/ (shell, workspace, library, plan view) · universe/ · home/ · ui/ ...
+  scenes/         3D universe (React Three Fiber)
+supabase/migrations/   Versioned SQL (applied to project `YUGA`)
+tests/                 Vitest
 ```
 
-## The 3D universe
+### How a generation works
 
-- **Central planet** — custom GLSL: 5-octave value-noise bands with gold veining, wrapped diffuse lighting, specular and Fresnel rim; an additive back-face atmosphere shader; a banded ring shader.
-- **Service planets** — six bodies with distinct procedural surfaces (banded, faceted, wire, glass, cratered, smooth), generated as 256×128 canvas textures so nothing is downloaded. Physical materials reflect procedural Drei light-formers (no HDR download).
-- **Stars & dust** — one draw call each; custom point shader with twinkle and warm/cool tint.
-- **Camera** — keyframed path driven by GSAP ScrollTrigger progress, smootherstep-interpolated, with damped pointer parallax; pulls back automatically on portrait/narrow viewports.
-- **Interaction** — hovering a planet slows the whole system and highlights its orbit; clicking selects it and opens the editorial panel. A keyboard-accessible tab list mirrors the same selection.
+1. `POST /api/generate` verifies the session and validates the body (Zod).
+2. If the AI provider or server key is missing → `503`, **nothing is charged**.
+3. A `generation_jobs` row is created with the client's **idempotency key** (`unique(user_id, idempotency_key)`) — retries return the original result.
+4. `yuga_reserve_credits` atomically debits the wallet (row lock; ledger entry unique per job).
+5. The universe's prompt builder constructs the request; the provider runs.
+6. Images go to the **private** `yuga-private` bucket; plans are validated against a schema.
+7. On any failure the job is marked failed and `yuga_refund_credits` refunds **exactly once**.
 
-### Performance
+Cross-universe creation: any creation can be opened in another universe (`/studio/{universe}?from={id}`); its aesthetic is carried into the new prompt and the lineage is stored (`source_creation_id`).
 
-- WebGL bundles are code-split and loaded client-side only (`next/dynamic`, `ssr: false`); the services scene mounts only when near the viewport.
-- **Quality tiers** (`src/config/scene.ts`): `high` / `medium` / `low` by cores, memory, pointer type and width; `static` (CSS-only universe) when WebGL is missing or Save-Data is on.
-- Rendering **stops** (`frameloop="never"`) when a scene is off-screen or the tab is hidden; reduced-motion renders on demand only.
-- Adaptive resolution via Drei `PerformanceMonitor` (drops DPR under load).
-- Manually created geometries and textures are disposed on unmount; R3F disposes JSX-declared resources.
-- No raster images ship at all: portfolio previews are code-rendered compositions. When you add real screenshots, use `next/image` (AVIF/WebP is enabled in `next.config.ts`).
+### Data model (Postgres, RLS on every table)
 
-### Accessibility
+`profiles` · `universes` · `projects` (also collections) · `creations` · `uploaded_assets` · `generation_jobs` · `credit_accounts` (wallet) · `credit_transactions` (ledger) · `subscriptions` · `payments` · `notifications` · `enquiries`. Legacy `designs` is kept untouched.
 
-Semantic landmarks, skip link, visible gold focus rings, labelled controls, ARIA tabs for the service universe, live regions for filters and form status, `prefers-reduced-motion` respected everywhere (motion, Lenis, 3D, loader). The custom cursor never hides the native one. The intro loader is skippable (click / any key) and shown once per session.
+Security highlights:
+- Users can **read only their own rows**; they can curate creations (`title`, `project_id`, `is_favorite`) but never insert or rewrite results.
+- Credit functions are `SECURITY DEFINER` and executable **only by the service role** (the previous app's self-refund hole was closed).
+- Storage buckets are private; files are served via 1-hour signed URLs.
+- Uploads are validated by magic bytes (PNG/JPEG/WebP, ≤10 MB); rate limits on generation and uploads.
+- Post-login redirects only accept same-origin paths.
+
+## Environment variables
+
+| Variable | Where | Purpose |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | public | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | public | Supabase publishable key |
+| `SUPABASE_SERVICE_ROLE_KEY` | **server only** | Jobs, credits, uploads, private storage writes |
+| `OPENAI_API_KEY` | **server only** | AI images + Digital plans |
+| `OPENAI_IMAGE_MODEL` / `OPENAI_TEXT_MODEL` | server | Optional model overrides (defaults `gpt-image-1` / `gpt-4.1-mini`) |
+| `AI_IMAGE_PROVIDER` / `AI_TEXT_PROVIDER` | server | Provider selection (default `openai`) |
+| `NEXT_PUBLIC_SITE_URL` | public | Canonical URL (falls back to Vercel's production URL) |
+| `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL` | server | Contact email delivery |
+| `NEXT_PUBLIC_CONTACT_EMAIL`, `NEXT_PUBLIC_SOCIAL_*` | public | Optional footer details |
+
+## Supabase setup checklist
+
+1. **Auth → URL Configuration**: set *Site URL* to your production URL and add redirect URLs `https://<your-domain>/**` and `http://localhost:3000/**` (email confirmation and password-reset links return to `/auth/callback`).
+2. **Auth → Password security**: enable *leaked password protection* (flagged by Supabase's advisor).
+3. Copy the **service role key** into Vercel as `SUPABASE_SERVICE_ROLE_KEY` (never into client code).
+4. Migrations in `supabase/migrations/` are already applied to the `YUGA` project.
+5. The previous app's edge function `yuga-generate-design` can no longer move credits (by design) and can be deleted once you no longer need it.
+
+## Development
+
+```bash
+npm install
+cp .env.example .env.local   # fill in values
+npm run dev                  # http://localhost:3000
+npm run check                # typecheck + lint + tests + production build
+```
+
+## Deployment
+
+Pushes to `main` on `Hari-maker-del/YUGA` deploy to the Vercel project **yuga**. Add the environment variables above in Vercel → Settings → Environment Variables, then redeploy.
 
 ## Content honesty
 
-- Portfolio entries in `src/config/projects.ts` are **concept demonstrations** (`isConcept: true`) and are labelled "Concept" wherever they appear. Replace or add real client work with `isConcept: false` and real outcomes only.
-- No testimonials, client logos, social profiles, email addresses or domains are invented — they come from env vars or config.
-- The team section reads from `src/config/team.ts` (empty by default).
-- Privacy Policy and Terms are templates reflecting how this site behaves; have them reviewed for your jurisdiction.
-
-## Deployment (Vercel)
-
-1. Import the repository in Vercel (framework preset: Next.js; no extra build settings needed).
-2. Add environment variables (at minimum `NEXT_PUBLIC_SITE_URL` and one contact delivery channel).
-3. Deploy. `npm run check` locally mirrors what CI should run.
+- Showcase "Concept" projects are studio explorations, never presented as AI output or client work.
+- Paid plans show no invented prices and cannot be purchased until payments are integrated with verified webhooks.
+- Architecture concepts carry a clear not-for-construction notice; Digital plans are labelled as starting points.

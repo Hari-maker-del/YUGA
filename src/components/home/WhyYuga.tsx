@@ -9,7 +9,7 @@ export function WhyYuga() {
         <div className="grid gap-10 md:grid-cols-12">
           <div className="md:col-span-8">
             <div className="flex items-center gap-4">
-              <span className="font-sans text-[11px] uppercase tracking-[0.32em] text-[#7a6136]">05</span>
+              <span className="font-sans text-[11px] uppercase tracking-[0.32em] text-[#7a6136]">06</span>
               <span className="h-px w-10 bg-void/30" aria-hidden />
               <span className="font-sans text-[11px] uppercase tracking-[0.32em] text-void/60">Why YUGA</span>
             </div>

@@ -15,7 +15,7 @@ export const siteConfig = {
   tagline: "The Universe of Design",
   title: "YUGA — The Universe of Design",
   description:
-    "YUGA is a premium digital creative agency transforming ambitious ideas into extraordinary websites, e-commerce, digital products and brand experiences.",
+    "YUGA is an AI-powered creative ecosystem: five connected universes for Fashion, Architecture, Accessories, Interior and Digital creation — one account, one library, one creative intelligence.",
   url:
     cleanUrl(process.env.NEXT_PUBLIC_SITE_URL) ??
     (process.env.VERCEL_PROJECT_PRODUCTION_URL
@@ -33,16 +33,28 @@ export const socialLinks: { label: string; href: string }[] = [
 ].filter((l): l is { label: string; href: string } => Boolean(l.href));
 
 export const mainNav: NavItem[] = [
-  { label: "Home", href: "/" },
-  { label: "Services", href: "/services" },
-  { label: "Our Work", href: "/work" },
+  { label: "Universes", href: "/universes" },
+  { label: "How It Works", href: "/how-it-works" },
+  { label: "Showcase", href: "/showcase" },
+  { label: "Pricing", href: "/pricing" },
   { label: "About", href: "/about" },
+];
+
+export const appNav: NavItem[] = [
+  { label: "Dashboard", href: "/dashboard" },
+  { label: "Studio", href: "/studio" },
+  { label: "Library", href: "/library" },
+  { label: "Account", href: "/account" },
+];
+
+export const supportNav: NavItem[] = [
+  { label: "FAQ", href: "/faq" },
   { label: "Contact", href: "/contact" },
 ];
 
 export const legalNav: NavItem[] = [
   { label: "Privacy Policy", href: "/privacy" },
-  { label: "Terms & Conditions", href: "/terms" },
+  { label: "Terms of Service", href: "/terms" },
 ];
 
 export function absoluteUrl(path = "/") {

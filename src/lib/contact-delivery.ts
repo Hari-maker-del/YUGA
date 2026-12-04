@@ -19,7 +19,7 @@ function escapeHtml(value: string) {
 export function deliveryChannels(env: Env = process.env) {
   return {
     resend: Boolean(env.RESEND_API_KEY && env.CONTACT_TO_EMAIL && env.CONTACT_FROM_EMAIL),
-    supabase: Boolean(env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY),
+    supabase: Boolean((env.SUPABASE_URL || env.NEXT_PUBLIC_SUPABASE_URL) && env.SUPABASE_SERVICE_ROLE_KEY),
   };
 }
 
@@ -64,7 +64,8 @@ async function sendWithResend(data: ContactInput, env: Env, fetchImpl: typeof fe
 }
 
 async function storeInSupabase(data: ContactInput, env: Env, fetchImpl: typeof fetch) {
-  const url = `${env.SUPABASE_URL!.replace(/\/+$/, "")}/rest/v1/enquiries`;
+  const base = (env.SUPABASE_URL || env.NEXT_PUBLIC_SUPABASE_URL)!;
+  const url = `${base.replace(/\/+$/, "")}/rest/v1/enquiries`;
   const res = await fetchImpl(url, {
     method: "POST",
     headers: {

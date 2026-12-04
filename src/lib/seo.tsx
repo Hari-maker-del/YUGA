@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { absoluteUrl, siteConfig, socialLinks } from "@/config/site";
 import { services } from "@/config/services";
+import { universes } from "@/config/universes";
 
 /** Builds per-page metadata with canonical URL and Open Graph. */
 export function pageMetadata({
@@ -50,6 +51,21 @@ export function servicesJsonLd() {
         provider: { "@type": "Organization", name: siteConfig.name, url: siteConfig.url },
         url: absoluteUrl(`/services#${s.slug}`),
       },
+    })),
+  };
+}
+
+export function universesJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "The five YUGA universes",
+    itemListElement: universes.map((u, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: `${u.name} Universe`,
+      description: u.summary,
+      url: absoluteUrl(`/universes/${u.slug}`),
     })),
   };
 }

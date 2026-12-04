@@ -105,24 +105,24 @@ export function Hero() {
                 {...enter(1.4)}
                 className="font-display text-display-md font-light text-ivory"
               >
-                Where Imagination
+                Imagine. Create.
                 <br />
-                <span className="editorial-italic text-gold">Meets Innovation.</span>
+                <span className="editorial-italic text-gold">Explore.</span>
               </motion.h1>
               <motion.p {...enter(1.55)} className="mt-5 max-w-md text-[15px] leading-relaxed text-ivory/70">
-                We transform ambitious ideas into extraordinary digital experiences, building brands and
-                digital products that move businesses forward.
+                An AI-powered creative ecosystem of five universes — Fashion, Architecture, Accessories, Interior
+                and Digital — connected by one account, one library and one creative intelligence.
               </motion.p>
             </div>
             <motion.div
               {...enter(1.7)}
               className="flex flex-wrap gap-3 md:col-span-5 md:justify-end lg:col-span-6"
             >
-              <ButtonLink href="/#universe" size="lg" icon>
-                Explore Our Universe
+              <ButtonLink href="/signup" size="lg" icon>
+                Enter YUGA
               </ButtonLink>
-              <ButtonLink href="/contact" variant="outline" size="lg">
-                Start a Project
+              <ButtonLink href="/#universes" variant="outline" size="lg">
+                Explore the Universes
               </ButtonLink>
             </motion.div>
           </div>
@@ -154,17 +154,18 @@ export function Hero() {
         >
           <div className="container-yuga grid gap-10 md:grid-cols-12">
             <div className="md:col-span-7">
-              <p className="eyebrow eyebrow-gold mb-8">01 — Beyond</p>
+              <p className="eyebrow eyebrow-gold mb-8">01 — The ecosystem</p>
               <h2 id="intro-title" className="font-display text-display-lg font-light text-ivory">
-                Beyond Digital.
+                One platform.
                 <br />
-                <span className="editorial-italic text-ivory/70">Beyond Ordinary.</span>
+                <span className="editorial-italic text-ivory/70">Five universes.</span>
               </h2>
             </div>
             <div className="flex items-end md:col-span-5">
               <p className="text-lede text-ivory/75 text-measure">
-                At YUGA, we believe every great idea deserves an extraordinary digital presence. We combine
-                creativity, technology, and thoughtful design to create experiences that inspire and deliver.
+                YUGA exists to democratise creativity. Whatever you can imagine — a gown, a villa, a ring, a room or
+                a digital product — you can shape it here, without professional training, and carry it from one
+                universe into the next.
               </p>
             </div>
           </div>

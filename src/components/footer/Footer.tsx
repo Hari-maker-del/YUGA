@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { legalNav, mainNav, siteConfig, socialLinks } from "@/config/site";
-import { services } from "@/config/services";
+import { legalNav, mainNav, siteConfig, socialLinks, supportNav } from "@/config/site";
+import { universes } from "@/config/universes";
 import { Emblem, Wordmark } from "@/components/ui/Emblem";
 
 export function Footer() {
@@ -15,7 +15,7 @@ export function Footer() {
           </Link>
           <p className="eyebrow mt-5">{siteConfig.tagline}</p>
           <p className="mt-8 max-w-sm font-display text-2xl leading-snug text-ivory/80">
-            Ambitious ideas, shaped into extraordinary digital experiences.
+            Imagine. Create. Explore. Five universes, one creative intelligence.
           </p>
           {siteConfig.contactEmail ? (
             <a
@@ -37,7 +37,7 @@ export function Footer() {
         <nav aria-label="Footer" className="md:col-span-2">
           <h2 className="eyebrow mb-6">Navigate</h2>
           <ul className="space-y-3">
-            {mainNav.map((item) => (
+            {[...mainNav, ...supportNav].map((item) => (
               <li key={item.href}>
                 <Link href={item.href} className="text-sm text-ivory/70 transition-colors hover:text-gold">
                   {item.label}
@@ -48,15 +48,12 @@ export function Footer() {
         </nav>
 
         <div className="md:col-span-3">
-          <h2 className="eyebrow mb-6">Services</h2>
+          <h2 className="eyebrow mb-6">Universes</h2>
           <ul className="space-y-3">
-            {services.map((s) => (
-              <li key={s.slug}>
-                <Link
-                  href={`/services#${s.slug}`}
-                  className="text-sm text-ivory/70 transition-colors hover:text-gold"
-                >
-                  {s.name}
+            {universes.map((u) => (
+              <li key={u.slug}>
+                <Link href={`/universes/${u.slug}`} className="text-sm text-ivory/70 transition-colors hover:text-gold">
+                  {u.name} <span className="text-mist">— {u.motto.replace("The art of ", "")}</span>
                 </Link>
               </li>
             ))}
