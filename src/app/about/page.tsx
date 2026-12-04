@@ -135,7 +135,7 @@ export default function AboutPage() {
             </ul>
           ) : (
             <div className="mt-16 flex flex-col items-start gap-6 rounded-[var(--radius-soft)] border border-dashed border-line-strong p-10 md:flex-row md:items-center">
-              <Emblem className="h-12 w-12 shrink-0" />
+              <Emblem className="h-12 w-auto shrink-0" />
               <p className="max-w-2xl text-ivory/65">
                 Our team introductions are on their way. In the meantime, the best way to meet us is to tell us
                 about your project — every enquiry is answered by the people who will design and build it.

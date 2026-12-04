@@ -29,7 +29,7 @@ export function organizationJsonLd() {
     slogan: siteConfig.tagline,
     description: siteConfig.description,
     url: siteConfig.url,
-    logo: absoluteUrl("/icon.svg"),
+    logo: absoluteUrl("/brand/yuga-mark.png"),
     ...(siteConfig.contactEmail ? { email: siteConfig.contactEmail } : {}),
     ...(socialLinks.length ? { sameAs: socialLinks.map((s) => s.href) } : {}),
     knowsAbout: services.map((s) => s.name),

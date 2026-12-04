@@ -2,11 +2,11 @@
 
 import { useEffect, useMemo, useRef, type MutableRefObject } from "react";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
-import { Html } from "@react-three/drei";
 import * as THREE from "three";
 import type { PlanetLook } from "@/types";
 import { palette3d } from "@/config/scene";
 import { createPlanetTexture } from "./planetTextures";
+import { placeAnchor, type AnchorRegistry } from "./screenAnchors";
 
 export type OrbitBody = {
   id: string;
@@ -24,9 +24,8 @@ type OrbitSystemProps = {
   hoveredId?: string | null;
   onSelect?: (id: string) => void;
   onHover?: (id: string | null) => void;
-  showLabels?: boolean;
-  /** Only label the selected/hovered body (for small screens) */
-  labelsActiveOnly?: boolean;
+  /** DOM labels (rendered outside the canvas) that should follow each body, keyed by body id */
+  labelAnchors?: AnchorRegistry;
   orbitOpacity?: number;
   /** Uniform scale applied to orbit radii (planet sizes unaffected) */
   spread?: number;
@@ -68,7 +67,7 @@ type PlanetProps = {
   hovered: boolean;
   onSelect?: (id: string) => void;
   onHover?: (id: string | null) => void;
-  showLabel: boolean;
+  labelAnchors?: AnchorRegistry;
 };
 
 function Planet({
@@ -82,7 +81,7 @@ function Planet({
   hovered,
   onSelect,
   onHover,
-  showLabel,
+  labelAnchors,
 }: PlanetProps) {
   const group = useRef<THREE.Group>(null);
   const mesh = useRef<THREE.Mesh>(null);
@@ -93,10 +92,22 @@ function Planet({
   const texture = useMemo(() => createPlanetTexture(look, seed + 1), [look, seed]);
   useEffect(() => () => texture.dispose(), [texture]);
 
-  useFrame((_, delta) => {
+  const labelPoint = useMemo(() => new THREE.Vector3(), []);
+
+  useFrame((state, delta) => {
     const t = clock.current;
     const a = phase + t * look.speed;
-    if (group.current) group.current.position.set(Math.cos(a) * orbit, 0, Math.sin(a) * orbit);
+    if (group.current) {
+      group.current.position.set(Math.cos(a) * orbit, 0, Math.sin(a) * orbit);
+      // Move this body's DOM label (if any) to just above the planet.
+      const label = labelAnchors?.get(body.id);
+      if (label) {
+        group.current.updateWorldMatrix(true, false);
+        group.current.getWorldPosition(labelPoint);
+        labelPoint.y += look.radius + 0.55;
+        placeAnchor(label, labelPoint, state.camera, state.size);
+      }
+    }
     if (mesh.current) {
       mesh.current.rotation.y += Math.min(delta, 0.05) * 0.25;
       const target = selected ? 1.28 : hovered ? 1.14 : 1;
@@ -175,25 +186,6 @@ function Planet({
           <meshBasicMaterial color={palette3d.gold} transparent opacity={0.9} side={THREE.DoubleSide} />
         </mesh>
       )}
-
-      {showLabel && body.label && (
-        <Html
-          position={[0, look.radius + 0.55, 0]}
-          center
-          zIndexRange={[20, 0]}
-          style={{ pointerEvents: "none", whiteSpace: "nowrap" }}
-        >
-          <div
-            aria-hidden="true"
-            className={`flex flex-col items-center gap-1 transition-opacity duration-500 ${
-              selected || hovered ? "opacity-100" : "opacity-60"
-            }`}
-          >
-            <span className="font-sans text-[10px] tracking-[0.3em] text-gold">{body.index}</span>
-            <span className="font-display text-sm tracking-wide text-ivory sm:text-base">{body.label}</span>
-          </div>
-        </Html>
-      )}
     </group>
   );
 }
@@ -211,8 +203,7 @@ export function OrbitSystem({
   hoveredId = null,
   onSelect,
   onHover,
-  showLabels = false,
-  labelsActiveOnly = false,
+  labelAnchors,
   orbitOpacity = 0.08,
   spread = 1,
 }: OrbitSystemProps) {
@@ -249,9 +240,7 @@ export function OrbitSystem({
             hovered={hoveredId === body.id}
             onSelect={onSelect}
             onHover={onHover}
-            showLabel={
-              showLabels && (!labelsActiveOnly || selectedId === body.id || hoveredId === body.id)
-            }
+            labelAnchors={labelAnchors}
           />
         </group>
       ))}

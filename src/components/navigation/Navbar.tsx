@@ -59,8 +59,8 @@ export function Navbar() {
     >
       <nav aria-label="Primary" className="container-yuga flex h-[var(--nav-h)] items-center justify-between gap-6">
         <Link href="/" className="group flex items-center gap-3" aria-label="YUGA — home">
-          <Emblem className="h-8 w-8 transition-transform duration-700 group-hover:rotate-[-12deg]" />
-          <Wordmark className="text-[15px] text-ivory" />
+          <Emblem priority className="h-8 w-auto transition-[filter] duration-700 group-hover:[filter:drop-shadow(0_0_10px_rgb(214_183_122/0.55))]" />
+          <Wordmark priority decorative className="h-[13px] w-auto" />
         </Link>
 
         <ul className="hidden items-center gap-1 lg:flex">

@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Emblem } from "@/components/ui/Emblem";
+import { Emblem, Wordmark } from "@/components/ui/Emblem";
 import { ease } from "@/lib/motion";
 
 const SESSION_KEY = "yuga-intro-seen";
@@ -15,18 +15,23 @@ const SESSION_KEY = "yuga-intro-seen";
  */
 export function Loader() {
   const [show, setShow] = useState(true);
+  // Decided once per mount. Strict Mode re-runs effects, and a second run must
+  // not read the "seen" flag the first run just wrote and skip the intro.
+  const hold = useRef<number | null>(null);
 
   useEffect(() => {
-    let seen = false;
-    try {
-      seen = sessionStorage.getItem(SESSION_KEY) === "1";
-      sessionStorage.setItem(SESSION_KEY, "1");
-    } catch {
-      /* storage unavailable — show intro once */
+    if (hold.current === null) {
+      let seen = false;
+      try {
+        seen = sessionStorage.getItem(SESSION_KEY) === "1";
+        sessionStorage.setItem(SESSION_KEY, "1");
+      } catch {
+        /* storage unavailable — show intro once */
+      }
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      hold.current = seen ? 0 : reduced ? 400 : 1700;
     }
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const hold = seen ? 0 : reduced ? 400 : 1700;
-    const t = window.setTimeout(() => setShow(false), hold);
+    const t = window.setTimeout(() => setShow(false), hold.current);
     const skip = () => setShow(false);
     window.addEventListener("keydown", skip, { once: true });
     return () => {
@@ -52,16 +57,16 @@ export function Loader() {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 1.1, ease: ease.cinematic }}
           >
-            <Emblem animated className="h-20 w-20" />
+            <Emblem animated large priority className="h-28 w-auto sm:h-36" />
           </motion.div>
-          <motion.p
-            className="wordmark mt-8 pl-[0.42em] text-3xl text-ivory"
-            initial={{ opacity: 0, letterSpacing: "0.8em" }}
-            animate={{ opacity: 1, letterSpacing: "0.42em" }}
+          <motion.div
+            className="mt-6"
+            initial={{ opacity: 0, y: 10, filter: "blur(6px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
             transition={{ duration: 1.3, ease: ease.cinematic, delay: 0.2 }}
           >
-            YUGA
-          </motion.p>
+            <Wordmark priority className="h-7 w-auto sm:h-9" />
+          </motion.div>
           <motion.p
             className="eyebrow mt-4 pl-[0.32em]"
             initial={{ opacity: 0 }}

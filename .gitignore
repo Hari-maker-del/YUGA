@@ -16,3 +16,7 @@ next-env.d.ts
 *.log
 .vercel
 /coverage
+
+.vercel
+.env*
+!.env.example

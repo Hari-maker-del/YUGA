@@ -6,7 +6,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SceneMount } from "@/components/universe/SceneMount";
 import { ButtonLink } from "@/components/ui/Button";
-import { Emblem } from "@/components/ui/Emblem";
+import { Emblem, Wordmark } from "@/components/ui/Emblem";
 import { ease } from "@/lib/motion";
 
 /**
@@ -82,20 +82,20 @@ export function Hero() {
 
         <div ref={heroContent} className="container-yuga pointer-events-none relative flex h-full flex-col pb-10 pt-[calc(var(--nav-h)+2rem)]">
           <motion.div {...enter(1.25)} className="flex items-center justify-center gap-3">
-            <Emblem className="h-5 w-5" />
+            <Emblem className="h-5 w-auto" />
             <span className="eyebrow eyebrow-gold">The Universe of Design</span>
           </motion.div>
 
           <div className="flex flex-1 items-center justify-center">
-            <motion.p
-              aria-hidden="true"
-              className="wordmark select-none pl-[0.42em] text-center text-[clamp(4.5rem,17vw,15rem)] leading-none text-ivory/90 [text-shadow:0_0_80px_rgb(5_5_5/0.9)]"
-              initial={reduce ? false : { opacity: 0, letterSpacing: "0.7em" }}
-              animate={{ opacity: 1, letterSpacing: "0.42em" }}
+            <motion.div
+              className="w-[clamp(260px,64vw,880px)] [filter:drop-shadow(0_0_60px_rgb(5_5_5/0.95))]"
+              initial={reduce ? false : { opacity: 0, scale: 1.08, filter: "blur(10px)" }}
+              animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
               transition={{ duration: 2.2, ease: ease.cinematic, delay: 0.95 }}
             >
-              YUGA
-            </motion.p>
+              {/* Brand wordmark; the h1 below carries the page's text heading. */}
+              <Wordmark priority decorative className="h-auto w-full opacity-95" />
+            </motion.div>
           </div>
 
           <div className="pointer-events-auto grid items-end gap-8 md:grid-cols-12">

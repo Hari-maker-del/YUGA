@@ -248,6 +248,16 @@
   }
 }
 
+@keyframes yuga-glow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 0 rgb(214 183 122 / 0));
+  }
+  50% {
+    filter: drop-shadow(0 0 22px rgb(214 183 122 / 0.45));
+  }
+}
+
 @keyframes yuga-scroll-cue {
   0% {
     transform: scaleY(0);

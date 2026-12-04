@@ -10,8 +10,8 @@ export function Footer() {
       <div className="container-yuga grid gap-16 py-20 md:grid-cols-12 md:py-24">
         <div className="md:col-span-5">
           <Link href="/" className="inline-flex items-center gap-3" aria-label="YUGA — home">
-            <Emblem className="h-10 w-10" />
-            <Wordmark className="text-xl text-ivory" />
+            <Emblem className="h-10 w-auto" />
+            <Wordmark decorative className="h-[18px] w-auto" />
           </Link>
           <p className="eyebrow mt-5">{siteConfig.tagline}</p>
           <p className="mt-8 max-w-sm font-display text-2xl leading-snug text-ivory/80">
