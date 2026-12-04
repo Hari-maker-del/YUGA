@@ -10,7 +10,12 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
 export async function POST(request: Request) {
-  const { user } = await getCurrentUser();
+  let user;
+  try {
+    ({ user } = await getCurrentUser());
+  } catch {
+    return NextResponse.json({ ok: false, message: "We couldn't reach the account service. Please try again." }, { status: 503 });
+  }
   if (!user) return NextResponse.json({ ok: false, code: "unauthenticated", message: "Please sign in." }, { status: 401 });
 
   const admin = createSupabaseAdminClient();

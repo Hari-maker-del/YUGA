@@ -9,7 +9,12 @@ export const dynamic = "force-dynamic";
 
 /** Upload a private reference image (PNG/JPEG/WebP, ≤10 MB). */
 export async function POST(request: Request) {
-  const { user } = await getCurrentUser();
+  let user;
+  try {
+    ({ user } = await getCurrentUser());
+  } catch {
+    return NextResponse.json({ ok: false, message: "We couldn't reach the account service. Please try again." }, { status: 503 });
+  }
   if (!user) return NextResponse.json({ ok: false, message: "Please sign in." }, { status: 401 });
   const admin = createSupabaseAdminClient();
   if (!admin) return NextResponse.json({ ok: false, message: "Uploads are not configured on this server yet." }, { status: 503 });

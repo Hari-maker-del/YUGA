@@ -8,10 +8,13 @@ import { getUniverse, universes, type UniverseSlug, type WorkspaceField } from "
 import type { ProductPlan } from "@/lib/generation-schema";
 import { UniverseGlyph } from "@/components/universe/UniverseGlyph";
 import { PlanView } from "./PlanView";
+import { GalleryArt } from "@/components/gallery/GalleryArt";
+import { planToMarkdown } from "@/lib/plan-markdown";
 import { cn } from "@/lib/cn";
 
 type Ratio = "1:1" | "3:4" | "4:3" | "16:9";
 type Reference =
+  | { kind: "gallery"; id: string; label: string; category: string; palette: [string, string, string] }
   | { kind: "asset"; id: string; previewUrl: string | null; label: string }
   | { kind: "creation"; id: string; previewUrl: string | null; label: string; universe: UniverseSlug; refine: boolean };
 
@@ -29,10 +32,17 @@ type Props = {
   universe: UniverseSlug;
   projects: { id: string; name: string }[];
   canGenerate: boolean;
+  /** "create" starts from scratch; "editor" works on a base design */
+  variant?: "create" | "editor";
   initialPrompt?: string;
+  initialCategory?: string | null;
+  initialOptions?: Record<string, string | string[]>;
+  initialAspect?: Ratio | null;
   initialReference?: Reference | null;
   initialProjectId?: string | null;
 };
+
+export type WorkspaceReference = Reference;
 
 const ratios: Ratio[] = ["1:1", "3:4", "4:3", "16:9"];
 const phases = {
@@ -120,16 +130,42 @@ function Field({
   );
 }
 
-export function Workspace({ universe: slug, projects, canGenerate, initialPrompt, initialReference, initialProjectId }: Props) {
+function download(filename: string, content: string, type: string) {
+  const url = URL.createObjectURL(new Blob([content], { type }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function Workspace({
+  universe: slug,
+  projects,
+  canGenerate,
+  variant = "create",
+  initialPrompt,
+  initialCategory,
+  initialOptions,
+  initialAspect,
+  initialReference,
+  initialProjectId,
+}: Props) {
   const u = getUniverse(slug)!;
   const ws = u.workspace;
   const router = useRouter();
   const fileInput = useRef<HTMLInputElement>(null);
 
-  const [category, setCategory] = useState(ws.categories[0].value);
-  const [options, setOptions] = useState<Record<string, string | string[]>>({});
+  const [category, setCategory] = useState(
+    initialCategory && ws.categories.some((c) => c.value === initialCategory) ? initialCategory : ws.categories[0].value,
+  );
+  const [options, setOptions] = useState<Record<string, string | string[]>>(initialOptions ?? {});
   const [prompt, setPrompt] = useState(initialPrompt ?? "");
-  const [ratio, setRatio] = useState<Ratio>(slug === "architecture" || slug === "interior" ? "4:3" : slug === "fashion" ? "3:4" : "1:1");
+  const [instructions, setInstructions] = useState("");
+  const [ratio, setRatio] = useState<Ratio>(
+    initialAspect ?? (slug === "architecture" || slug === "interior" ? "4:3" : slug === "fashion" ? "3:4" : "1:1"),
+  );
+  const isEditor = variant === "editor";
   const [projectId, setProjectId] = useState<string>(initialProjectId ?? "");
   const [reference, setReference] = useState<Reference | null>(initialReference ?? null);
   const [status, setStatus] = useState<"idle" | "uploading" | "generating">("idle");
@@ -206,21 +242,54 @@ export function Workspace({ universe: slug, projects, canGenerate, initialPrompt
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
-    if (prompt.trim().length < 8) {
-      setError("Describe your idea in a little more detail (at least 8 characters).");
+    const brief = prompt.trim();
+    const mods = instructions.trim();
+    const fullPrompt = mode === "edit" ? mods || brief : mods ? `${brief} Modifications: ${mods}` : brief;
+    if (fullPrompt.length < 8) {
+      setError(
+        mode === "edit"
+          ? "Describe the changes you want (at least 8 characters)."
+          : "Describe your idea in a little more detail (at least 8 characters).",
+      );
       return;
     }
     void send({
       universe: slug,
       category,
       options,
-      prompt: prompt.trim(),
+      prompt: fullPrompt.slice(0, 2000),
       aspectRatio: ratio,
       mode,
       projectId: projectId || null,
       sourceAssetId: reference?.kind === "asset" ? reference.id : null,
       sourceCreationId: reference?.kind === "creation" ? reference.id : null,
+      galleryDesignId: reference?.kind === "gallery" ? reference.id : null,
     });
+  }
+
+  /** Download the current design specification (works without AI). */
+  function exportSpec() {
+    const label = (fieldId: string, v: string) => {
+      const f = ws.fields.find((x) => x.id === fieldId);
+      return f && f.kind !== "text" ? (f.options.find((o) => o.value === v)?.label ?? v) : v;
+    };
+    const properties = Object.fromEntries(
+      Object.entries(options)
+        .filter(([, v]) => (Array.isArray(v) ? v.length : v))
+        .map(([k, v]) => [ws.fields.find((f) => f.id === k)?.label ?? k, Array.isArray(v) ? v.map((x) => label(k, x)) : label(k, v)]),
+    );
+    const spec = {
+      yuga: `${u.name} Universe design specification`,
+      [ws.categoryLabel]: ws.categories.find((c) => c.value === category)?.label,
+      properties,
+      brief: prompt.trim(),
+      modifications: instructions.trim() || undefined,
+      format: isImage ? ratio : undefined,
+      basedOn: reference ? reference.label : undefined,
+      exportedAt: new Date().toISOString(),
+    };
+    download(`yuga-${slug}-spec.json`, JSON.stringify(spec, null, 2), "application/json");
+    setNotice("Specification exported.");
   }
 
   function refine(r: Result) {
@@ -249,7 +318,7 @@ export function Workspace({ universe: slug, projects, canGenerate, initialPrompt
         <div>
           <div className="flex items-baseline justify-between">
             <label htmlFor="prompt" className="eyebrow eyebrow-gold">
-              {mode === "edit" ? "Describe the changes" : ws.promptLabel}
+              {mode === "edit" ? "Original brief" : isEditor ? "Design brief" : ws.promptLabel}
             </label>
             <span className="text-xs tabular-nums text-mist">{prompt.length} / 2000</span>
           </div>
@@ -276,13 +345,38 @@ export function Workspace({ universe: slug, projects, canGenerate, initialPrompt
           </div>
         </div>
 
+        {(isEditor || mode === "edit") && (
+          <div>
+            <label htmlFor="instructions" className="eyebrow eyebrow-gold">
+              AI modification instructions
+            </label>
+            <textarea
+              id="instructions"
+              value={instructions}
+              onChange={(e) => setInstructions(e.target.value)}
+              rows={3}
+              maxLength={600}
+              placeholder={
+                mode === "edit"
+                  ? "What should change? e.g. make it midnight blue, add a high slit"
+                  : "Optional: how should this design change? e.g. warmer palette, more minimal"
+              }
+              className={cn(controlCls, "mt-2 resize-y text-base leading-relaxed placeholder:text-mist/60")}
+            />
+          </div>
+        )}
+
         {/* Reference: upload, refine, or cross-universe inspiration */}
         {(ws.referenceImage || reference) && (
           <div>
             <p className="eyebrow">{ws.referenceImage ? ws.referenceImage.label : "Inspiration"}</p>
             {reference ? (
               <div className="mt-2 flex items-center gap-4 rounded-[var(--radius-soft)] border border-line-strong p-3">
-                {reference.previewUrl ? (
+                {reference.kind === "gallery" ? (
+                  <div className="h-16 w-16 overflow-hidden rounded">
+                    <GalleryArt universe={slug} category={reference.category} palette={reference.palette} title={reference.label} />
+                  </div>
+                ) : reference.previewUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={reference.previewUrl} alt="" className="h-16 w-16 rounded object-cover" />
                 ) : (
@@ -291,9 +385,11 @@ export function Workspace({ universe: slug, projects, canGenerate, initialPrompt
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm text-ivory">{reference.label}</p>
                   <p className="text-xs text-mist">
-                    {mode === "edit"
-                      ? "Used as the starting image"
-                      : `Aesthetic carried over from ${getUniverse(reference.kind === "creation" ? reference.universe : slug)?.name}`}
+                    {reference.kind === "gallery"
+                      ? "Curated gallery design · used as reference"
+                      : mode === "edit"
+                        ? "Used as the starting image"
+                        : `Aesthetic carried over from ${getUniverse(reference.kind === "creation" ? reference.universe : slug)?.name}`}
                   </p>
                 </div>
                 <button
@@ -406,6 +502,13 @@ export function Workspace({ universe: slug, projects, canGenerate, initialPrompt
               </>
             )}
           </button>
+          <button
+            type="button"
+            onClick={exportSpec}
+            className="mt-3 w-full rounded-full border border-line-strong py-3 text-[11px] uppercase tracking-[0.22em] text-ivory/75 transition-colors hover:border-gold hover:text-gold"
+          >
+            Export specification
+          </button>
           <div id="ws-status" aria-live="polite" className="mt-4 min-h-6 text-sm">
             {!canGenerate && <p className="text-mist">Generation isn&apos;t enabled on this deployment yet — nothing will be charged.</p>}
             {error && (
@@ -473,8 +576,17 @@ export function Workspace({ universe: slug, projects, canGenerate, initialPrompt
                     Open full size
                   </a>
                 )}
-                <Link href={`/library/${r.id}`} className="inline-flex items-center gap-2 rounded-full border border-line-strong px-3 py-1.5 text-xs text-ivory/80 hover:border-gold hover:text-gold">
-                  In library <ArrowUpRight aria-hidden className="h-3.5 w-3.5" />
+                {r.plan && (
+                  <button
+                    type="button"
+                    onClick={() => download(`yuga-plan-${r.id.slice(0, 8)}.md`, planToMarkdown(r.plan!), "text/markdown")}
+                    className="inline-flex items-center gap-2 rounded-full border border-line-strong px-3 py-1.5 text-xs text-ivory/80 hover:border-gold hover:text-gold"
+                  >
+                    Export Markdown
+                  </button>
+                )}
+                <Link href={`/dashboard/${slug}/creations/${r.id}`} className="inline-flex items-center gap-2 rounded-full border border-line-strong px-3 py-1.5 text-xs text-ivory/80 hover:border-gold hover:text-gold">
+                  Open <ArrowUpRight aria-hidden className="h-3.5 w-3.5" />
                 </Link>
               </div>
               <div className="flex flex-wrap items-center gap-2 border-t border-line px-4 py-3">
@@ -484,7 +596,7 @@ export function Workspace({ universe: slug, projects, canGenerate, initialPrompt
                   .map((x) => (
                     <Link
                       key={x.slug}
-                      href={`/studio/${x.slug}?from=${r.id}`}
+                      href={`/dashboard/${x.slug}/editor?from=${r.id}`}
                       className="inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs text-ivory/70 hover:text-gold"
                     >
                       <UniverseGlyph slug={x.slug} className="h-4 w-4" /> {x.name}

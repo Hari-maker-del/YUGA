@@ -134,6 +134,12 @@ export const universes: Universe[] = [
           label: "Silhouette",
           options: opts("Fitted", "A-line", "Oversized", "Draped", "Structured", "Flowing", "Column"),
         },
+        {
+          kind: "select",
+          id: "pattern",
+          label: "Pattern",
+          options: opts("Solid", "Floral", "Geometric", "Stripes", "Paisley", "Embroidered", "Abstract print", "Houndstooth"),
+        },
         { kind: "text", id: "palette", label: "Colour palette", placeholder: "e.g. champagne, ivory and black", maxLength: 80 },
         {
           kind: "select",
@@ -175,7 +181,7 @@ export const universes: Universe[] = [
     description:
       "Architecture Universe speaks in building types, styles, materials and light. Explore villas, commercial landmarks and landscapes as visual concepts, then vary materials and settings to find the right direction.",
     essence: ["Space", "Structure", "Light"],
-    identity: { mood: "Geometric, structural, monumental", accent: "#c6c6c6", texture: "concrete" },
+    identity: { mood: "Geometric, structural, monumental", accent: "#c9ccd1", texture: "concrete" },
     categories: [
       { group: "Residential", items: ["Residential houses", "Luxury villas", "Mansions"] },
       { group: "Public & commercial", items: ["Commercial buildings"] },
@@ -234,6 +240,12 @@ export const universes: Universe[] = [
         },
         {
           kind: "select",
+          id: "spatial",
+          label: "Spatial concept",
+          options: opts("Open plan", "Courtyard-centred", "Split-level", "Cantilevered volumes", "Double-height living", "Indoor–outdoor flow"),
+        },
+        {
+          kind: "select",
           id: "setting",
           label: "Setting",
           options: opts("Coastal", "Urban", "Hillside", "Forest", "Desert", "Lakeside", "Suburban"),
@@ -283,7 +295,7 @@ export const universes: Universe[] = [
     description:
       "Accessories Universe understands materials, finishes, gemstones and form. Design a single statement piece or a matching collection, then explore metals, textures and proportions in macro detail.",
     essence: ["Object", "Detail", "Craft"],
-    identity: { mood: "Detailed, refined, precise", accent: "#d6b77a", texture: "polished metal" },
+    identity: { mood: "Detailed, refined, precise", accent: "#e2c48a", texture: "polished metal" },
     categories: [
       { group: "Jewellery", items: ["Rings", "Necklaces", "Bracelets", "Earrings"] },
       { group: "Timepieces", items: ["Watches"] },
@@ -323,6 +335,12 @@ export const universes: Universe[] = [
           label: "Materials",
           max: 3,
           options: opts("Yellow gold", "Rose gold", "White gold", "Platinum", "Sterling silver", "Titanium", "Leather", "Ceramic", "Acetate"),
+        },
+        {
+          kind: "select",
+          id: "shape",
+          label: "Shape",
+          options: opts("Round", "Geometric", "Organic", "Sculptural", "Linear", "Asymmetric"),
         },
         {
           kind: "select",
@@ -383,7 +401,7 @@ export const universes: Universe[] = [
     description:
       "Interior Universe understands rooms, furniture, lighting, materials and décor. Upload a photo of your space to restyle it, or describe a new interior and explore palettes, layouts and finishes.",
     essence: ["Mood", "Material", "Comfort"],
-    identity: { mood: "Atmospheric, warm, elegant", accent: "#d6b77a", texture: "linen" },
+    identity: { mood: "Atmospheric, warm, elegant", accent: "#cdb79a", texture: "linen" },
     categories: [
       { group: "Home", items: ["Living rooms", "Bedrooms", "Kitchens", "Bathrooms"] },
       { group: "Work & hospitality", items: ["Offices", "Hotels", "Restaurants", "Commercial interiors"] },
@@ -449,6 +467,19 @@ export const universes: Universe[] = [
           label: "Furniture approach",
           options: opts("Keep existing layout", "Minimal and open", "Layered and collected", "Statement pieces"),
         },
+        {
+          kind: "select",
+          id: "layout",
+          label: "Layout",
+          options: opts("Open plan", "Zoned areas", "Symmetrical", "Conversation circle", "Focal wall"),
+        },
+        {
+          kind: "chips",
+          id: "decor",
+          label: "Décor",
+          max: 3,
+          options: opts("Art pieces", "Plants", "Books", "Textiles", "Ceramics", "Mirrors", "Rugs"),
+        },
       ],
       referenceImage: {
         label: "Photo of your room",
@@ -486,7 +517,7 @@ export const universes: Universe[] = [
     description:
       "Digital Universe understands software. Describe what you want to build and it structures your requirements, plans features and screens, proposes a data model and technology stack, and outlines how to test and launch. Code generation and deployment are on the roadmap; YUGA's studio team can build it with you today.",
     essence: ["Logic", "Interface", "Intelligence"],
-    identity: { mood: "Futuristic, intelligent, structured", accent: "#c6c6c6", texture: "circuit" },
+    identity: { mood: "Futuristic, intelligent, structured", accent: "#aeb8c4", texture: "circuit" },
     categories: [
       {
         group: "Website creation",
@@ -567,6 +598,12 @@ export const universes: Universe[] = [
           id: "stack",
           label: "Technology preference",
           options: opts("Recommend for me", "Next.js and React", "React Native", "Flutter", "Shopify", "No-code friendly"),
+        },
+        {
+          kind: "select",
+          id: "direction",
+          label: "Design direction",
+          options: opts("Luxury minimal", "Bold editorial", "Clean corporate", "Warm and friendly", "Data-dense"),
         },
         {
           kind: "select",

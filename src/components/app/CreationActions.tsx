@@ -15,12 +15,14 @@ export function CreationActions({
   favorite,
   projectId,
   projects,
+  afterDeleteHref = "/library",
 }: {
   id: string;
   title: string;
   favorite: boolean;
   projectId: string | null;
   projects: { id: string; name: string }[];
+  afterDeleteHref?: string;
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -84,7 +86,7 @@ export function CreationActions({
             disabled={pending}
             onClick={() => {
               if (!window.confirm("Delete this creation permanently? This cannot be undone.")) return;
-              run(() => deleteCreation(id), () => router.push("/library"));
+              run(() => deleteCreation(id), () => router.push(afterDeleteHref));
             }}
           >
             <Trash2 aria-hidden className="h-3.5 w-3.5" /> Delete

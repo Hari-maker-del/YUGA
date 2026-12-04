@@ -233,3 +233,92 @@ describe("stale job recovery", () => {
     expect(calls.length).toBe(0);
   });
 });
+
+/* ─── Universe dashboards: gallery & editors ─────────────────────────── */
+import { galleryDesigns, galleryFor, getGalleryDesign } from "@/config/gallery";
+import { planToMarkdown } from "@/lib/plan-markdown";
+
+describe("explore gallery content", () => {
+  it("has curated designs in every universe with unique ids", () => {
+    for (const u of universes) expect(galleryFor(u.slug).length).toBeGreaterThanOrEqual(6);
+    expect(new Set(galleryDesigns.map((d) => d.id)).size).toBe(galleryDesigns.length);
+  });
+
+  it("only uses categories and property values that exist in its universe's editor", () => {
+    for (const d of galleryDesigns) {
+      const u = getUniverse(d.universe)!;
+      expect(u.workspace.categories.some((c) => c.value === d.category), `${d.id} category`).toBe(true);
+      for (const [key, value] of Object.entries(d.options)) {
+        const field = u.workspace.fields.find((f) => f.id === key);
+        expect(field, `${d.id} field ${key}`).toBeDefined();
+        if (field && field.kind !== "text") {
+          for (const v of Array.isArray(value) ? value : [value]) {
+            expect(field.options.some((o) => o.value === v), `${d.id} ${key}=${v}`).toBe(true);
+          }
+        }
+      }
+    }
+  });
+
+  it("gives each universe its own specialised editor controls", () => {
+    const ids = (s: string) => getUniverse(s)!.workspace.fields.map((f) => f.id);
+    expect(ids("fashion")).toEqual(expect.arrayContaining(["fabrics", "silhouette", "pattern", "palette"]));
+    expect(ids("architecture")).toEqual(expect.arrayContaining(["style", "materials", "spatial", "view"]));
+    expect(ids("accessories")).toEqual(expect.arrayContaining(["shape", "materials", "finish", "stones"]));
+    expect(ids("interior")).toEqual(expect.arrayContaining(["furniture", "lighting", "layout", "decor", "palette"]));
+    expect(ids("digital")).toEqual(expect.arrayContaining(["platform", "features", "stack", "direction"]));
+  });
+});
+
+describe("gallery-based generation", () => {
+  it("rejects a gallery design from another universe before charging", async () => {
+    const { admin, calls } = mockAdmin();
+    const out = await runGeneration(
+      { ...request, galleryDesignId: "architecture-cliff-villa" },
+      { admin, userId: "u1", env: { OPENAI_API_KEY: "k" } },
+    );
+    expect(out.status).toBe(404);
+    expect(calls.some((c) => c.op.startsWith("rpc:yuga_reserve"))).toBe(false);
+  });
+
+  it("feeds the curated brief into the prompt as a reference", () => {
+    const g = getGalleryDesign("fashion-liquid-gold-gown")!;
+    const p = buildImagePrompt({
+      universe: "fashion",
+      category: g.category,
+      options: g.options,
+      prompt: "make it midnight blue",
+      mode: "generate",
+      inspiredBy: { universe: "Fashion gallery", title: g.title, prompt: g.prompt },
+    });
+    expect(p).toContain("Liquid Gold Gown");
+    expect(p).toContain("Pattern: Solid.");
+  });
+});
+
+describe("plan export", () => {
+  it("renders a readable Markdown document", () => {
+    const md = planToMarkdown(
+      productPlanSchema.parse({ title: "Furniture Store", summary: "A store", features: [{ name: "Cart", description: "Buy | pay", priority: "must" }] }),
+    );
+    expect(md).toMatch(/^# Furniture Store/);
+    expect(md).toContain("| Cart | Buy / pay | must |");
+  });
+});
+
+/* ─── Session robustness ─────────────────────────────────────────────── */
+import { isTransientAuthError } from "@/lib/auth-errors";
+
+describe("auth error classification", () => {
+  it("never treats network or server failures as a sign-out", () => {
+    expect(isTransientAuthError({ name: "AuthRetryableFetchError", status: 0 })).toBe(true);
+    expect(isTransientAuthError({ name: "AuthApiError", status: 503 })).toBe(true);
+    expect(isTransientAuthError({ name: "AuthApiError", status: 500 })).toBe(true);
+  });
+  it("treats missing or invalid sessions as definitive", () => {
+    expect(isTransientAuthError({ name: "AuthSessionMissingError", status: 400 })).toBe(false);
+    expect(isTransientAuthError({ name: "AuthApiError", status: 401 })).toBe(false);
+    expect(isTransientAuthError({ name: "AuthApiError", status: 403 })).toBe(false);
+    expect(isTransientAuthError(null)).toBe(false);
+  });
+});

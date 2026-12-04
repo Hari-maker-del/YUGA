@@ -14,6 +14,8 @@ export const generateRequestSchema = z.object({
   sourceAssetId: z.uuid().nullish(),
   /** A previous creation to refine or draw inspiration from */
   sourceCreationId: z.uuid().nullish(),
+  /** A curated gallery design used as the starting point / reference */
+  galleryDesignId: z.string().regex(/^[a-z0-9-]{3,120}$/).nullish(),
   /** Client-generated; repeating it never double-charges */
   idempotencyKey: z.uuid(),
 });

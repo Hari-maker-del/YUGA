@@ -7,11 +7,11 @@ import { UniverseGlyph } from "@/components/universe/UniverseGlyph";
 import { cn } from "@/lib/cn";
 
 /** Library/dashboard tile. Images come from short-lived signed URLs. */
-export function CreationTile({ c, className }: { c: CreationView; className?: string }) {
+export function CreationTile({ c, className, href }: { c: CreationView; className?: string; href?: string }) {
   const u = getUniverse(c.universe);
   return (
     <Link
-      href={`/library/${c.id}`}
+      href={href ?? `/library/${c.id}`}
       className={cn("group block overflow-hidden rounded-[var(--radius-soft)] border border-line bg-ink-900 transition-colors hover:border-gold/50", className)}
     >
       <div className="relative aspect-square overflow-hidden bg-ink-800">

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import { BookImage, Coins, LayoutDashboard, LogOut, Menu, Sparkles, UserRound, X } from "lucide-react";
+import { BookImage, Coins, LayoutDashboard, LogOut, Menu, UserRound, X } from "lucide-react";
 import { universes } from "@/config/universes";
 import { Emblem, Wordmark } from "@/components/ui/Emblem";
 import { UniverseGlyph } from "@/components/universe/UniverseGlyph";
@@ -16,15 +16,14 @@ type ShellProps = {
 };
 
 const primary = [
-  { label: "Dashboard", href: "/dashboard", Icon: LayoutDashboard },
-  { label: "Studio", href: "/studio", Icon: Sparkles },
-  { label: "Library", href: "/library", Icon: BookImage },
+  { label: "YUGA Home", href: "/dashboard", Icon: LayoutDashboard },
+  { label: "Shared Library", href: "/library", Icon: BookImage },
   { label: "Account", href: "/account", Icon: UserRound },
 ];
 
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
-  const active = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const active = (href: string) => (href === "/dashboard" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`));
   return (
     <nav aria-label="Platform" className="flex flex-col gap-1">
       {primary.map(({ label, href, Icon }) => (
@@ -42,19 +41,19 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
           {label}
         </Link>
       ))}
-      <p className="eyebrow mt-8 px-3 text-[10px]">Universes</p>
+      <p className="eyebrow mt-8 px-3 text-[10px]">Universe dashboards</p>
       <div className="mt-2 flex flex-col gap-1">
         {universes.map((u) => {
-          const href = `/studio/${u.slug}`;
+          const href = `/dashboard/${u.slug}`;
           return (
             <Link
               key={u.slug}
               href={href}
               onClick={onNavigate}
-              aria-current={pathname === href ? "page" : undefined}
+              aria-current={pathname === href || pathname.startsWith(`${href}/`) ? "page" : undefined}
               className={cn(
                 "flex items-center gap-3 rounded-[var(--radius-soft)] px-3 py-2 text-sm transition-colors",
-                pathname === href ? "bg-ink-700 text-ivory" : "text-ivory/60 hover:bg-ink-800 hover:text-ivory",
+                pathname === href || pathname.startsWith(`${href}/`) ? "bg-ink-700 text-ivory" : "text-ivory/60 hover:bg-ink-800 hover:text-ivory",
               )}
             >
               <UniverseGlyph slug={u.slug} className="h-5 w-5" />
@@ -133,10 +132,10 @@ export function AppShell({ children, user, balance }: ShellProps) {
           <div className="flex items-center gap-3">
             {credits}
             <Link
-              href="/studio"
+              href="/dashboard"
               className="hidden rounded-full bg-ivory px-4 py-2 text-[11px] uppercase tracking-[0.2em] text-void transition-colors hover:bg-gold sm:inline-flex"
             >
-              Create
+              Universes
             </Link>
           </div>
         </header>

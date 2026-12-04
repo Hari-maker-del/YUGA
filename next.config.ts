@@ -20,6 +20,9 @@ const nextConfig: NextConfig = {
       { source: "/work", destination: "/showcase", permanent: true },
       { source: "/work/:slug", destination: "/showcase/:slug", permanent: true },
       { source: "/auth", destination: "/login", permanent: true },
+      // Former single-page studio → the universe dashboards
+      { source: "/studio", destination: "/dashboard", permanent: true },
+      { source: "/studio/:universe", destination: "/dashboard/:universe/create", permanent: true },
       // Routes from the previous YUGA app (specific rules before general ones)
       { source: "/worlds/interiors", destination: "/universes/interior", permanent: true },
       { source: "/worlds/:slug", destination: "/universes/:slug", permanent: true },

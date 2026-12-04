@@ -51,7 +51,7 @@ export function Possibilities({ index = "05" }: { index?: string }) {
                 {u.workspace.examples.map((ex) => (
                   <li key={ex}>
                     <Link
-                      href={`/studio/${u.slug}?prompt=${encodeURIComponent(ex)}`}
+                      href={`/dashboard/${u.slug}/create?prompt=${encodeURIComponent(ex)}`}
                       className="group flex h-full items-start justify-between gap-4 rounded-[var(--radius-soft)] border border-line p-5 text-[15px] leading-snug text-ivory/80 transition-colors duration-500 hover:border-gold/50 hover:text-ivory"
                     >
                       <span className="editorial-italic">“{ex}”</span>
@@ -60,7 +60,7 @@ export function Possibilities({ index = "05" }: { index?: string }) {
                         className="mt-1 h-4 w-4 shrink-0 text-gold/70 transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                         strokeWidth={1.4}
                       />
-                      <span className="sr-only"> — try this in the {u.name} workspace</span>
+                      <span className="sr-only"> — try this in the {u.name} dashboard</span>
                     </Link>
                   </li>
                 ))}

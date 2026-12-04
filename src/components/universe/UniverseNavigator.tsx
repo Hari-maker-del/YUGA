@@ -170,10 +170,10 @@ export function UniverseNavigator({
                       />
                     </Link>
                     <Link
-                      href={`/studio/${current.slug}`}
+                      href={`/dashboard/${current.slug}`}
                       className="font-sans text-[11px] uppercase tracking-[0.24em] text-mist transition-colors hover:text-ivory"
                     >
-                      Open workspace
+                      Enter dashboard
                     </Link>
                   </div>
                 </motion.div>

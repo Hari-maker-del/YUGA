@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createSupabaseAdminClient, getCurrentUser } from "@/lib/supabase/server";
 import { PRIVATE_BUCKET } from "@/lib/supabase/config";
-import { universeSlugs } from "@/config/universes";
+import { getUniverse, universeSlugs } from "@/config/universes";
+import { getGalleryDesign } from "@/config/gallery";
 
 export type ActionResult = { ok: true; message?: string; id?: string } | { ok: false; message: string };
 
@@ -158,6 +159,66 @@ export async function markNotificationsRead(): Promise<ActionResult> {
     revalidatePath("/dashboard");
     revalidatePath("/account");
     return { ok: true };
+  } catch (err) {
+    return fail(err);
+  }
+}
+
+/* ─── Gallery & universe settings ──────────────────────────────────── */
+
+export async function toggleGalleryFavorite(designId: string, favorite: boolean): Promise<ActionResult> {
+  try {
+    const design = getGalleryDesign(String(designId));
+    if (!design) throw new Error("Design not found.");
+    const { supabase, user } = await session();
+    if (favorite) {
+      const { error } = await supabase
+        .from("gallery_favorites")
+        .upsert({ user_id: user.id, design_id: design.id, universe: design.universe }, { onConflict: "user_id,design_id", ignoreDuplicates: true });
+      if (error) throw new Error("Could not save the favourite.");
+    } else {
+      const { error } = await supabase.from("gallery_favorites").delete().eq("design_id", design.id);
+      if (error) throw new Error("Could not remove the favourite.");
+    }
+    revalidatePath(`/dashboard/${design.universe}`, "layout");
+    return { ok: true, message: favorite ? "Added to favourites." : "Removed from favourites." };
+  } catch (err) {
+    return fail(err);
+  }
+}
+
+export async function saveUniverseSettings(
+  universe: string,
+  input: { defaultCategory?: string | null; defaultAspect?: string | null; defaultProjectId?: string | null; preferences?: Record<string, string> },
+): Promise<ActionResult> {
+  try {
+    const u = getUniverse(universe);
+    if (!u) throw new Error("Unknown universe.");
+    const category = input.defaultCategory && u.workspace.categories.some((c) => c.value === input.defaultCategory) ? input.defaultCategory : null;
+    const aspect = ["1:1", "3:4", "4:3", "16:9"].includes(String(input.defaultAspect)) ? input.defaultAspect : null;
+    const projectId = input.defaultProjectId ? uuid.parse(input.defaultProjectId) : null;
+    // Only keep preferences that are real select options of this universe.
+    const preferences: Record<string, string> = {};
+    for (const [k, v] of Object.entries(input.preferences ?? {})) {
+      const field = u.workspace.fields.find((f) => f.id === k && f.kind === "select");
+      if (field && field.kind === "select" && field.options.some((o) => o.value === v)) preferences[k] = v;
+    }
+    const { supabase, user } = await session();
+    const { error } = await supabase.from("user_universe_settings").upsert(
+      {
+        user_id: user.id,
+        universe: u.slug,
+        default_category: category,
+        default_aspect: aspect,
+        default_project_id: projectId,
+        preferences,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "user_id,universe" },
+    );
+    if (error) throw new Error("Could not save settings.");
+    revalidatePath(`/dashboard/${u.slug}`, "layout");
+    return { ok: true, message: "Settings saved." };
   } catch (err) {
     return fail(err);
   }

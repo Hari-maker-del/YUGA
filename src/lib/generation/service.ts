@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getUniverse } from "@/config/universes";
+import { getGalleryDesign } from "@/config/gallery";
 import { aiStatus, getImageProvider, getTextProvider } from "@/lib/ai/registry";
 import { buildDigitalPlanPrompt, buildImagePrompt, type BuildInput } from "@/lib/ai/prompts";
 import { AiNotConfiguredError, AiProviderError } from "@/lib/ai/types";
@@ -171,6 +172,12 @@ export async function runGeneration(input: GenerateRequest, { admin, userId, env
       inspiredBy = { universe: getUniverse(c.universe)?.name ?? c.universe, title: c.title, prompt: c.prompt };
     }
   }
+  if (input.galleryDesignId) {
+    // Resolved server-side from the curated catalogue — never trusted from the client.
+    const g = getGalleryDesign(input.galleryDesignId);
+    if (!g || g.universe !== input.universe) return fail(404, "not_found", "Gallery design not found.");
+    inspiredBy ??= { universe: `${universe.name} gallery`, title: g.title, prompt: g.prompt };
+  }
   if (input.mode === "edit" && !sourceImage) return fail(422, "invalid", "Add a reference image to edit.");
 
   // 4. Create the job, then reserve credits atomically.
@@ -192,6 +199,7 @@ export async function runGeneration(input: GenerateRequest, { admin, userId, env
         projectId: input.projectId ?? null,
         sourceAssetId: input.sourceAssetId ?? null,
         sourceCreationId: input.sourceCreationId ?? null,
+        galleryDesignId: input.galleryDesignId ?? null,
       },
     })
     .select("id")

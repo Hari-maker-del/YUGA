@@ -71,8 +71,8 @@ export default async function UniversePage({ params }: Params) {
       />
       <PageHero label={`Universe ${u.index} · ${u.essence.join(" · ")}`} title={`${u.name}.\n${u.motto}.`} lede={u.description}>
         <div className="mt-12 flex flex-wrap gap-3">
-          <ButtonLink href={`/studio/${u.slug}`} size="lg" icon>
-            Open the {u.name} workspace
+          <ButtonLink href={`/dashboard/${u.slug}`} size="lg" icon>
+            Enter the {u.name} dashboard
           </ButtonLink>
           <ButtonLink href="#capabilities" size="lg" variant="outline">
             What you can create
@@ -188,7 +188,7 @@ export default async function UniversePage({ params }: Params) {
                 {u.workspace.examples.map((ex) => (
                   <li key={ex}>
                     <Link
-                      href={`/studio/${u.slug}?prompt=${encodeURIComponent(ex)}`}
+                      href={`/dashboard/${u.slug}/create?prompt=${encodeURIComponent(ex)}`}
                       className="group flex items-start justify-between gap-4 rounded-[var(--radius-soft)] border border-line p-5 transition-colors hover:border-gold/50"
                     >
                       <span className="editorial-italic text-lg text-ivory/85">“{ex}”</span>
@@ -254,8 +254,8 @@ export default async function UniversePage({ params }: Params) {
       <FinalCta
         title={`Enter the ${u.name}\nUniverse.`}
         text={`${u.motto}. One free account opens every universe.`}
-        ctaLabel={`Open ${u.name} workspace`}
-        ctaHref={`/studio/${u.slug}`}
+        ctaLabel={`Enter ${u.name} dashboard`}
+        ctaHref={`/dashboard/${u.slug}`}
       />
     </>
   );

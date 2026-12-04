@@ -1,8 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { isTransientAuthError } from "@/lib/auth-errors";
 
 /** Routes that require a signed-in user. */
-const PROTECTED = ["/dashboard", "/studio", "/library", "/account"];
+const PROTECTED = ["/dashboard", "/library", "/account"];
 
 /**
  * Refreshes the Supabase session cookie on every app request and guards the
@@ -35,9 +36,15 @@ export async function proxy(request: NextRequest) {
 
   const {
     data: { user },
+    error,
   } = await supabase.auth.getUser();
 
-  if (isProtected && !user) {
+  // Only a definitive "no valid session" answer may sign the visitor out of
+  // a protected page. A transient network failure reaching Supabase must not
+  // look like a logout: pages re-verify the user and show a retry screen.
+  const definitelySignedOut = !user && !isTransientAuthError(error);
+
+  if (isProtected && definitelySignedOut) {
     const login = new URL("/login", request.url);
     login.searchParams.set("next", request.nextUrl.pathname + request.nextUrl.search);
     return NextResponse.redirect(login);

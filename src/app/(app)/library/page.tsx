@@ -162,8 +162,8 @@ export default async function LibraryPage({ searchParams }: { searchParams: Prom
               <p className="mt-3 text-sm text-ivory/60">
                 {filtered ? "Try a different filter or search." : "Creations you generate in any universe are saved here automatically."}
               </p>
-              <Link href={universe ? `/studio/${universe}` : "/studio"} className="mt-6 inline-block text-sm text-ivory underline decoration-gold/50 underline-offset-4">
-                Open the studio
+              <Link href={universe ? `/dashboard/${universe}/create` : "/dashboard"} className="mt-6 inline-block text-sm text-ivory underline decoration-gold/50 underline-offset-4">
+                Choose a universe
               </Link>
             </div>
           )}

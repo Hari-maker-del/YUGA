@@ -41,8 +41,7 @@ export const mainNav: NavItem[] = [
 ];
 
 export const appNav: NavItem[] = [
-  { label: "Dashboard", href: "/dashboard" },
-  { label: "Studio", href: "/studio" },
+  { label: "Universes", href: "/dashboard" },
   { label: "Library", href: "/library" },
   { label: "Account", href: "/account" },
 ];

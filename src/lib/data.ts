@@ -34,6 +34,26 @@ export type ProjectRow = {
   updated_at: string;
 };
 
+/**
+ * Thrown when a read fails (network/database). Pages must not render a
+ * failed read as "nothing here" — the platform error boundary offers a retry.
+ */
+export class DataUnavailableError extends Error {
+  constructor(cause?: unknown) {
+    super("We couldn't load your account data just now. Please try again.");
+    this.name = "DataUnavailableError";
+    this.cause = cause;
+  }
+}
+
+function orThrow<T extends { error: unknown }>(result: T): T {
+  if (result.error) {
+    console.error("[data]", result.error);
+    throw new DataUnavailableError(result.error);
+  }
+  return result;
+}
+
 const CREATION_COLS =
   "id, universe, output, category, title, prompt, options, storage_path, plan, project_id, source_creation_id, is_favorite, created_at";
 
@@ -60,21 +80,27 @@ export async function listCreations(
     const term = opts.q.replace(/[%_,()]/g, " ").trim().slice(0, 80);
     if (term) query = query.or(`title.ilike.%${term}%,prompt.ilike.%${term}%`);
   }
-  const { data } = await query;
+  const { data } = orThrow(await query);
   return withImageUrls(sb, (data ?? []) as CreationRow[]);
 }
 
+export async function countCreations(sb: SupabaseClient, universe?: string) {
+  let query = sb.from("creations").select("id", { count: "exact", head: true });
+  if (universe) query = query.eq("universe", universe);
+  const { count } = orThrow(await query);
+  return count ?? 0;
+}
+
 export async function getCreation(sb: SupabaseClient, id: string) {
-  const { data } = await sb.from("creations").select(CREATION_COLS).eq("id", id).maybeSingle();
+  const { data } = orThrow(await sb.from("creations").select(CREATION_COLS).eq("id", id).maybeSingle());
   if (!data) return null;
   return (await withImageUrls(sb, [data as CreationRow]))[0];
 }
 
 export async function listProjects(sb: SupabaseClient) {
-  const { data } = await sb
-    .from("projects")
-    .select("id, name, description, universe, updated_at")
-    .order("updated_at", { ascending: false });
+  const { data } = orThrow(
+    await sb.from("projects").select("id, name, description, universe, updated_at").order("updated_at", { ascending: false }),
+  );
   return (data ?? []) as ProjectRow[];
 }
 
@@ -98,12 +124,14 @@ export async function getAccountSummary(sb: SupabaseClient, userId: string) {
   };
 }
 
-export async function listJobs(sb: SupabaseClient, limit = 10) {
-  const { data } = await sb
+export async function listJobs(sb: SupabaseClient, limit = 10, universe?: string) {
+  let query = sb
     .from("generation_jobs")
-    .select("id, universe, output, status, error, cost, created_at, creation_id")
+    .select("id, universe, output, status, error, cost, created_at, creation_id, params")
     .order("created_at", { ascending: false })
     .limit(limit);
+  if (universe) query = query.eq("universe", universe);
+  const { data } = orThrow(await query);
   return (data ?? []) as {
     id: string;
     universe: UniverseSlug;
@@ -113,15 +141,44 @@ export async function listJobs(sb: SupabaseClient, limit = 10) {
     cost: number;
     created_at: string;
     creation_id: string | null;
+    params: { mode?: string; prompt?: string; galleryDesignId?: string | null } | null;
   }[];
 }
 
+export type UniverseSettings = {
+  default_category: string | null;
+  default_aspect: "1:1" | "3:4" | "4:3" | "16:9" | null;
+  default_project_id: string | null;
+  preferences: Record<string, string>;
+};
+
+export async function getUniverseSettings(sb: SupabaseClient, universe: string): Promise<UniverseSettings> {
+  const { data } = orThrow(
+    await sb
+      .from("user_universe_settings")
+      .select("default_category, default_aspect, default_project_id, preferences")
+      .eq("universe", universe)
+      .maybeSingle(),
+  );
+  return (data as UniverseSettings | null) ?? { default_category: null, default_aspect: null, default_project_id: null, preferences: {} };
+}
+
+/** IDs of gallery designs this user has favourited in a universe. */
+export async function listGalleryFavoriteIds(sb: SupabaseClient, universe: string) {
+  const { data } = orThrow(await sb.from("gallery_favorites").select("design_id").eq("universe", universe));
+  return new Set(((data ?? []) as { design_id: string }[]).map((r) => r.design_id));
+}
+
+/** Public favourite counts per design (aggregate only) — drives "Trending". */
+export async function galleryCounts(sb: SupabaseClient, universe: string) {
+  const { data } = await sb.rpc("gallery_favorite_counts", { p_universe: universe });
+  return new Map(((data ?? []) as { design_id: string; favorites: number }[]).map((r) => [r.design_id, Number(r.favorites)]));
+}
+
 export async function listTransactions(sb: SupabaseClient, limit = 30) {
-  const { data } = await sb
-    .from("credit_transactions")
-    .select("id, amount, reason, kind, created_at")
-    .order("created_at", { ascending: false })
-    .limit(limit);
+  const { data } = orThrow(
+    await sb.from("credit_transactions").select("id, amount, reason, kind, created_at").order("created_at", { ascending: false }).limit(limit),
+  );
   return (data ?? []) as { id: string; amount: number; reason: string; kind: string | null; created_at: string }[];
 }
 
